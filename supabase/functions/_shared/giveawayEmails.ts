@@ -108,24 +108,31 @@ export function renderGiveawayConsolation(d: {
   nextDraw: string | null;
   bookUrl: string;
   unsubscribeUrl: string;
+  /** Basis-URL der Website für das Lounge-Foto (public/email/lounge.jpg) */
+  siteUrl?: string;
 }): MailParts {
   const deadline = formatBerlinDateTime(d.redeemBy);
   const subject = d.code
-    ? `Nur 48 Stunden: ${d.percent} % auf deinen Lounge-Abend`
+    ? `${d.firstName}, deine Lounge ist bald fertig: ${d.percent} % für dich`
     : 'Diesmal nicht – du bleibst im Lostopf';
   const next = d.nextDraw
     ? `Du bleibst im Lostopf: Die nächste Ziehung ist am ${escapeHtml(formatBerlinDateTime(d.nextDraw))}.`
     : 'Danke fürs Mitmachen!';
+  const photo = d.siteUrl
+    ? `<img src="${escapeHtml(d.siteUrl)}/email/lounge.jpg" width="504" alt="Die Weihnachtsmarkt-Lounge der Händler" style="display:block;width:100%;max-width:504px;height:auto;border:0;border-radius:12px;margin:0 0 18px;">`
+    : '';
   const html = frame(
     'Gewinnspiel Weihnachtsmarkt-Lounge',
     `Diesmal hat es nicht geklappt, ${escapeHtml(d.firstName)}`,
-    `<p style="margin:0 0 12px;line-height:1.6;">${next}</p>
+    `${photo}<p style="margin:0 0 12px;line-height:1.6;">${next}</p>
 ${
   d.code
-    ? `<p style="margin:0 0 8px;line-height:1.6;">Dafür haben wir etwas für dich: Mit deinem persönlichen Code sparst du <strong>${d.percent} %</strong> auf deinen Lounge-Abend – der Freiverzehr bleibt voll erhalten. <strong>Der Code gilt nur 48 Stunden.</strong></p>
-<p style="margin:16px 0;text-align:center;font-family:Courier New,monospace;font-size:24px;font-weight:bold;letter-spacing:3px;background:#F3EBDC;padding:14px;border-radius:10px;">${escapeHtml(d.code)}</p>
-<p style="margin:0;color:#5F574B;font-size:13px;line-height:1.6;">Einlösbar bis ${escapeHtml(deadline)}. Der Termin selbst darf später in der Saison liegen. Gilt an allen Tagen außer an den Party-Abenden (22., 23., 29. und 30. Dezember) und an Heiligabend. Einmal einlösbar, keine Barauszahlung.</p>
-${button(d.bookUrl, 'Lounge buchen')}`
+    ? `<p style="margin:0 0 12px;line-height:1.6;">Dafür gibt es eine gute Nachricht: <strong>Die Lounge ist bald fertig und ab Montag einsatzbereit.</strong> Buch dir jetzt einen Termin in der ersten Woche auf dem Detmolder Weihnachtsmarkt (<strong>30.11. – 06.12.</strong>) und sei dabei.</p>
+<p style="margin:0 0 8px;line-height:1.6;">Dein persönlicher Code, ${escapeHtml(d.firstName)}: <strong>${d.percent} %</strong> auf deinen Lounge-Abend – der Freiverzehr bleibt voll erhalten. <strong>Der Code gilt nur 48 Stunden.</strong></p>
+<p style="margin:16px 0 6px;text-align:center;font-family:Courier New,monospace;font-size:24px;font-weight:bold;letter-spacing:3px;background:#F3EBDC;padding:14px;border-radius:10px;user-select:all;-webkit-user-select:all;">${escapeHtml(d.code)}</p>
+<p style="margin:0 0 4px;text-align:center;color:#5F574B;font-size:12px;">Code antippen und halten zum Kopieren – oder einfach den Knopf nutzen: Der Code wird dann automatisch eingetragen.</p>
+${button(d.bookUrl, 'Lounge buchen und Code einlösen')}
+<p style="margin:0;color:#5F574B;font-size:13px;line-height:1.6;">Einlösbar bis ${escapeHtml(deadline)}. Der Termin selbst darf später in der Saison liegen. Gilt an allen Tagen außer an den Party-Abenden (22., 23., 29. und 30. Dezember) und an Heiligabend. Einmal einlösbar, keine Barauszahlung.</p>`
     : ''
 }`,
     legalFooter(d.unsubscribeUrl),
@@ -139,10 +146,11 @@ ${button(d.bookUrl, 'Lounge buchen')}`
     ...(d.code
       ? [
           '',
+          'Die Lounge ist bald fertig und ab Montag einsatzbereit. Buch dir jetzt einen Termin in der ersten Woche (30.11. – 06.12.) auf dem Detmolder Weihnachtsmarkt.',
           `Dein persönlicher Code: ${d.code} – ${d.percent} % auf deinen Lounge-Abend (Freiverzehr bleibt voll).`,
           `Nur 48 Stunden einlösbar: bis ${deadline}. Der Termin darf später in der Saison liegen.`,
           'Gilt an allen Tagen außer an den Party-Abenden (22., 23., 29. und 30. Dezember) und an Heiligabend. Einmal einlösbar.',
-          `Lounge buchen: ${d.bookUrl}`,
+          `Lounge buchen (Code wird automatisch eingetragen): ${d.bookUrl}`,
         ]
       : []),
     '',

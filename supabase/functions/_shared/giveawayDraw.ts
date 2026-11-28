@@ -106,6 +106,7 @@ export async function runGiveawayDraw(db: Db, adminId: string | null): Promise<D
             percent: s?.giveaway_discount_percent ?? 10,
             redeemBy: redeemByOf.get(r.code) ?? fallbackRedeemBy,
             nextDraw: typeof nextDraw === 'string' ? nextDraw : null,
+            siteUrl: site,
             bookUrl,
             unsubscribeUrl,
           });
