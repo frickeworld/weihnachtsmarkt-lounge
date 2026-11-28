@@ -1,6 +1,6 @@
 -- pgTAP: Einmalige Zeitfenster, Party-Abende und Feiertage (Migration 20261013…)
 begin;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'admin@test.de');
 insert into public.user_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000a1', 'studio_admin');
