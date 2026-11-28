@@ -5,6 +5,7 @@
 //   cancel_booking  Stornieren, optional mit Erstattung über Stripe (alles / ohne Gebühr / keine)
 //   invite_user     Zugang per Einladung (Rolle studio_admin oder haendler)
 //   giveaway_draw   Gewinnspiel: Gewinner ziehen, Gewinn- und Trostpreis-Mails senden
+//   giveaway_test_mails  beide Gewinnspiel-Mails als Test an die eigene Adresse (Beispielcodes)
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { createManualBookingRequestSchema } from '../_shared/bookingSchema.ts';
@@ -13,7 +14,7 @@ import { json, preflight, requireEnv } from '../_shared/http.ts';
 import { deliverTicket } from '../_shared/ticket.ts';
 import { sendTransactionalEmail } from '../_shared/brevo.ts';
 import { renderInviteEmail } from '../_shared/inviteEmail.ts';
-import { runGiveawayDraw } from '../_shared/giveawayDraw.ts';
+import { runGiveawayDraw, sendGiveawayTestMails } from '../_shared/giveawayDraw.ts';
 import { stripeClient } from '../_shared/stripe.ts';
 
 const STATUS_TEXT: Record<string, string> = {
@@ -99,6 +100,19 @@ Deno.serve(async (req) => {
 
     case 'giveaway_draw':
       return giveawayDraw(db, auth.userId);
+
+    case 'giveaway_test_mails': {
+      const { data: u } = await db.auth.admin.getUserById(auth.userId);
+      const email = u?.user?.email;
+      if (!email) return json({ ok: false, message: 'Keine E-Mail-Adresse am Konto.' }, 400);
+      try {
+        const sent = await sendGiveawayTestMails(db, email);
+        return json({ ok: true, sent, email });
+      } catch (e) {
+        console.error('giveaway test mails', e);
+        return json({ ok: false, message: 'Der Testversand ist fehlgeschlagen.' }, 502);
+      }
+    }
 
     default:
       return json({ error: 'unknown_action' }, 400);
