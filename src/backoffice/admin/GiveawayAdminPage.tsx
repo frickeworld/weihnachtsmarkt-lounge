@@ -164,6 +164,18 @@ export function GiveawayAdminPage() {
     data.reload();
   };
 
+  const testMails = async () => {
+    setBusy(true);
+    setMsg(null);
+    const r = await callAdmin<{ sent: number; email: string }>('giveaway_test_mails');
+    setBusy(false);
+    if (!r.ok) return setMsg({ ok: false, text: r.message });
+    setMsg({
+      ok: true,
+      text: `${r.sent} Test-Mails an ${r.email} verschickt (Gewinn und Trostpreis, Beispielcodes).`,
+    });
+  };
+
   return (
     <>
       <PageHeader title="Gewinnspiel" />
@@ -206,8 +218,19 @@ export function GiveawayAdminPage() {
                 werden muss. Gezogen wird per Zufall unter allen bestätigten Teilnehmenden, die noch
                 nicht gewonnen haben (Freunde-Bonus: 1 Extra-Los je bestätigtem Freund). Danach
                 gehen sofort raus: dem Gewinner sein 100-%-Code, allen anderen ihr persönlicher{' '}
-                {d.settings.giveaway_discount_percent}-%-Code, 48 Stunden einlösbar (alle Tage außer
-                Sonderveranstaltungen).
+                {d.settings.giveaway_discount_percent}-%-Code, 48 Stunden einlösbar (Trostpreis:
+                alle Tage außer Sonderveranstaltungen; Gewinn: auch Party-Abende, nur nicht
+                Heiligabend).
+              </p>
+              <p className="mb-4">
+                <button
+                  type="button"
+                  className="btn-outline"
+                  disabled={busy}
+                  onClick={() => void testMails()}
+                >
+                  Test-Mails an mich senden
+                </button>
               </p>
               {!confirmDraw ? (
                 <button

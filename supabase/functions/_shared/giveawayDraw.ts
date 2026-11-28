@@ -132,3 +132,54 @@ export async function runGiveawayDraw(db: Db, adminId: string | null): Promise<D
     mailsSent: sent,
   };
 }
+
+/** Testversand: beide Mails mit Beispielwerten an eine Adresse (Codes sind nicht einlösbar). */
+export async function sendGiveawayTestMails(db: Db, to: string): Promise<number> {
+  const [{ data: s }, { data: nextDraw }] = await Promise.all([
+    db
+      .from('settings')
+      .select('season_end, giveaway_discount_percent, giveaway_code_hours')
+      .eq('id', 1)
+      .single<{
+        season_end: string;
+        giveaway_discount_percent: number;
+        giveaway_code_hours: number;
+      }>(),
+    db.rpc('next_giveaway_draw'),
+  ]);
+  const site = requireEnv('PUBLIC_SITE_URL').replace(/\/$/, '');
+  const unsubscribeUrl = `${site}/gewinnspiel/abmelden?token=TEST`;
+  const redeemBy = new Date(Date.now() + (s?.giveaway_code_hours ?? 48) * 3600_000).toISOString();
+  const win = renderGiveawayWin({
+    firstName: 'Anna',
+    code: 'GEWINN-TEST1234',
+    validUntil: s?.season_end ?? '',
+    bookUrl: `${site}/?code=GEWINN-TEST1234#buchen`,
+    unsubscribeUrl,
+  });
+  const lose = renderGiveawayConsolation({
+    firstName: 'Anna',
+    code: 'LOUNGE-ANNA-TEST',
+    percent: s?.giveaway_discount_percent ?? 10,
+    redeemBy,
+    nextDraw: typeof nextDraw === 'string' ? nextDraw : null,
+    bookUrl: `${site}/?code=LOUNGE-ANNA-TEST#buchen`,
+    unsubscribeUrl,
+    siteUrl: site,
+  });
+  let sent = 0;
+  for (const [mail, tag] of [
+    [win, 'gewinn'],
+    [lose, 'trostpreis'],
+  ] as const) {
+    await sendTransactionalEmail({
+      to: { email: to },
+      subject: `[TEST] ${mail.subject}`,
+      html: mail.html,
+      text: mail.text,
+      tags: [`gewinnspiel-test-${tag}`],
+    });
+    sent++;
+  }
+  return sent;
+}
