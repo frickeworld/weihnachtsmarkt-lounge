@@ -13,6 +13,8 @@ const day = (() => {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + 20);
   while (d.getUTCDay() !== 2) d.setUTCDate(d.getUTCDate() + 1);
+  // Die Party-Dienstage (22./29.12.) haben eigene Preise – dann zwei Wochen früher nehmen.
+  if (['12-22', '12-29'].includes(d.toISOString().slice(5, 10))) d.setUTCDate(d.getUTCDate() - 14);
   return d.toISOString().slice(0, 10);
 })();
 const device = `198.51.100.${Math.floor(Math.random() * 200) + 1}`;

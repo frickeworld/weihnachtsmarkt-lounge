@@ -1,6 +1,6 @@
 -- pgTAP: Einmalige Zeitfenster, Party-Abende und Feiertage (Migration 20261013…)
 begin;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'admin@test.de');
 insert into public.user_roles (user_id, role) values ('00000000-0000-0000-0000-0000000000a1', 'studio_admin');
@@ -70,11 +70,13 @@ select throws_ok(
   '23505', null, 'Heiligabend nur einmal verkaufbar');
 select is((select status from public.get_availability('2026-12-24', '2026-12-24')), 'taken', 'Heiligabend danach vergeben');
 
--- Gewinn-Codes gelten nicht für Sonderveranstaltungen
+-- Gewinn-Codes gelten auch an Party-Abenden, nur nicht an Heiligabend
 insert into public.discount_codes (code, kind, percent, valid_until, weekdays, allow_specials)
 values ('GEWINN-TEST1', 'gewinn', 100, '2026-12-30', null, false);
-select is((select reason from public.discount_pricing('GEWINN-TEST1', '2026-12-22', '19:00')), 'special',
-  'Gewinn-Code nicht an Party-Abenden');
+select is((select reason from public.discount_pricing('GEWINN-TEST1', '2026-12-22', '19:00')), null,
+  'Gewinn-Code gilt an Party-Abenden');
+select is((select reason from public.discount_pricing('GEWINN-TEST1', '2026-12-24', '10:00')), 'special',
+  'Gewinn-Code nicht an Heiligabend');
 
 -- Rechte: öffentlich nur über get_availability
 set local role anon;
