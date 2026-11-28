@@ -212,10 +212,11 @@ Deno.test({
           .slice(before)
           .map((m) => m.subject)
           .sort();
-        assertEquals(subjects, [
-          'Du hast gewonnen: ein Abend in der Weihnachtsmarkt-Lounge',
-          'Nur 48 Stunden: 10 % auf deinen Lounge-Abend',
-        ]);
+        assertEquals(subjects.length, 2);
+        assert(subjects.includes('Du hast gewonnen: ein Abend in der Weihnachtsmarkt-Lounge'));
+        assert(
+          subjects.some((x) => /^(Anna|Ben), deine Lounge ist bald fertig: 10 % für dich$/.test(x)),
+        );
       });
 
       await t.step('automatische Ziehung: nur mit Cron-Secret, nicht zweimal am Tag', async () => {
