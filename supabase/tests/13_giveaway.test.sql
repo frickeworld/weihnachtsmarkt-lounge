@@ -58,8 +58,8 @@ select results_eq(
   'Gewinn am Freitagabend: 0 €, Freiverzehr 100 €, Händler 50 € (halbe Taler)');
 insert into public.slot_specials (date, start_time, title, price_cents, taler_count)
 values ('2026-12-05', '20:00', 'Party', 24900, 125);
-select is((select reason from public.discount_pricing('GEWINN-TEST100', '2026-12-05', '20:00')), 'special',
-  'keine Sonderveranstaltungen');
+select is((select reason from public.discount_pricing('GEWINN-TEST100', '2026-12-05', '20:00')), null,
+  'Gewinn-Code gilt auch an Party-Abenden');
 select is((select reason from public.discount_pricing('GIBTS-NICHT', '2026-12-01', '16:45')), 'unknown', 'unbekannter Code');
 
 -- Nur einmal einlösbar (reservierte Buchung zählt)
