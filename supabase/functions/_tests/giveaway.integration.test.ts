@@ -40,7 +40,16 @@ const nextWeekday = (offset: number, isoDow: number) => {
   return d.toISOString().slice(0, 10);
 };
 const tuesday = nextWeekday(12, 2);
-const friday = nextWeekday(12, 5);
+// Freitag ohne Händler-Sperre (11.12.) und ohne Schließtag (25.12.)
+const friday = (() => {
+  let f = nextWeekday(12, 5);
+  while (['2026-12-11', '2026-12-25'].includes(f)) {
+    const d = new Date(`${f}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 7);
+    f = d.toISOString().slice(0, 10);
+  }
+  return f;
+})();
 const promoCode = `TEST${Date.now() % 1_000_000}`;
 
 const form = (email: string) => ({
