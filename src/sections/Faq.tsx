@@ -16,7 +16,7 @@ export function Faq() {
   const items: { q: string; a: ReactNode }[] = [
     {
       q: 'Wie funktionieren die Weihnachtsmarkt-Taler?',
-      a: `Beim Einlass erhältst du je nach Zeitfenster ${levelText} Weihnachtsmarkt-Taler im Wert von je 1 €. Du kannst sie an den Ständen des Weihnachtsmarkts im Schlosspark einlösen – pro gekauftem Artikel einen Taler.`,
+      a: `Beim Einlass erhältst du je nach Zeitfenster ${levelText} Weihnachtsmarkt-Taler im Wert von je 1 €. Du kannst sie an den Ständen des Weihnachtsmarkts im Schlosspark einlösen.`,
     },
     {
       q: 'Kann ich meine Buchung stornieren?',

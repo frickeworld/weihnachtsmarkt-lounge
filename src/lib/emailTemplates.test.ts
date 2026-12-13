@@ -42,7 +42,7 @@ describe('Ticket-Mail', () => {
       'HL-ABCD-EFGH',
       '17:30–19:30 Uhr',
       '100 Weihnachtsmarkt-Taler',
-      'pro gekauftem Artikel 1 Taler',
+      'an allen Ständen einlösbar',
       'Tischservice der Tanzschule Fricke',
       'dein Zeitfenster endet um 19:30 Uhr',
       'Du kannst dein Ticket aber an andere weitergeben.',

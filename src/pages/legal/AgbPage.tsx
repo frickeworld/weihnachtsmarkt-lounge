@@ -27,7 +27,7 @@ export function AgbPage() {
         <li>
           Weihnachtsmarkt-Taler im Wert von je 1 € als Freiverzehr – die Anzahl hängt vom gebuchten
           Zeitfenster ab (siehe § 3) – zur Einlösung an den Ständen des Weihnachtsmarkts im
-          Schlosspark, pro gekauftem Artikel ein Taler,
+          Schlosspark,
         </li>
         <li>Tischservice durch die Tanzschule Fricke.</li>
       </ul>

@@ -138,7 +138,7 @@ export async function renderTicketPdf(d: TicketPdfData): Promise<Uint8Array> {
   // Hinweise
   y -= 24;
   const notes = [
-    'Je 1 € pro Taler, an den Ständen einlösbar – pro gekauftem Artikel 1 Taler.',
+    'Je 1 € pro Taler, an allen Ständen des Weihnachtsmarkts einlösbar.',
     'Tischservice der Tanzschule Fricke an eurem Platz.',
     `Ort: ${d.location}`,
     `Bitte sei pünktlich – dein Zeitfenster endet um ${d.endTime} Uhr.`,
